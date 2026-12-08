@@ -17,8 +17,7 @@ body a {
 }
 #board {
     display: grid;
-    grid-template-columns: repeat(5, 80px);
-    grid-template-rows: repeat(5, 80px);
+    grid-template-columns: repeat(5, 1fr);
     gap: 2px;
     background-color: #222;
     padding: 4px;
@@ -26,9 +25,8 @@ body a {
     width: max-content;
 }
 .piece {
-    width: 80px;
-    height: 80px;
-    background-size: 400px 400px;
+    aspect-ratio: 1;
+    background-size: 400% 400%;
     cursor: grab;
     user-select: none;
 }
