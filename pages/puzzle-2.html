@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./styles-3.css">
+    <title>Puzzle #2</title>
+</head>
+<body>
+    <div class="puzzle-title">
+        <h1>PUZZLE CHALLENGE 2</h1>
+        <h3>
+            You have accepted another challenge.<br>
+            Solve to continue.
+        </h3>
+    </div>
+
+    <h4>Drag and drop pieces to solve</h4>
+
+    <div id="board"></div>
+    <button onclick="initGame()">Shuffle</button>
+    <a id="next" href="./puzzle-3.html" class="hidden" target="_blank">
+        <button>Continue</button>
+    </a>
+
+    <script>
+        let selectedIndex = null;
+
+        const IMAGE_URL = '../images/puzzle-2.png';
+        const GRID_SIZE = 4;
+        const TILE_SIZE = 100;
+
+        const board = document.getElementById('board');
+        let pieces = [];
+        let draggedIndex = null;
+
+        function initGame() {
+            document.getElementById('next').classList.add('hidden');
+            selectedIndex = null;
+            pieces = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, i) => i);
+            pieces.sort(() => Math.random() - 0.5);
+            render();
+        }
+
+        function render() {
+            board.innerHTML = '';
+
+            pieces.forEach((correctIndex, currentPos) => {
+                const tile = document.createElement('div');
+                tile.className = 'piece';
+                tile.draggable = true;
+
+                if (currentPos == selectedIndex) tile.classList.add('selected');
+
+                tile.addEventListener('click', () => {
+                    if (selectedIndex === null) {
+                        selectedIndex = currentPos;
+                    } else {
+                        if (selectedIndex !== currentPos) {
+                            [pieces[selectedIndex], pieces[currentPos]] = [pieces[currentPos], pieces[selectedIndex]];
+                        }
+                        selectedIndex = null;
+                    }
+                    render();
+                    checkWin();
+                });
+
+                const row = Math.floor(correctIndex / GRID_SIZE);
+                const col = correctIndex % GRID_SIZE;
+                tile.style.backgroundImage = `url('${IMAGE_URL}')`;
+                tile.style.backgroundPosition = `-${col * TILE_SIZE}px -${row * TILE_SIZE}px`;
+
+                tile.addEventListener('dragstart', () => {
+                    draggedIndex = currentPos;
+                    tile.classList.add('dragging');
+                });
+
+                tile.addEventListener('dragend', () => {
+                    tile.classList.remove('dragging');
+                });
+
+                tile.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                });
+
+                tile.addEventListener('drop', () => {
+                    if (draggedIndex !== null && draggedIndex !== currentPos) {
+                        [pieces[draggedIndex], pieces[currentPos]] = [pieces[currentPos], pieces[draggedIndex]];
+                        render();
+                        checkWin();
+                    }
+                });
+
+                board.appendChild(tile);
+            });
+        }
+
+        function checkWin() {
+            const isSolved = pieces.every((val, idx) => val == idx);
+            if (isSolved) {
+                document.getElementById('next').classList.remove('hidden');
+            }
+        }
+
+        initGame();
+    </script>
+
+    <a href="./puzzle-3.html" target="_blank">Continue anyway</a>
+</body>
+</html>
