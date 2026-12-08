@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./pages/styles-2.css">
+    <title>Puzzle #1</title>
+</head>
+<body>
+    <div class="puzzle-title">
+        <h1>PUZZLE CHALLENGE 1</h1>
+        <h3>
+            In order to continue,<br>solve this puzzle.
+        </h3>
+    </div>
+
+    <h4>Drag and drop pieces to solve</h4>
+
+    <div id="board"></div>
+    <button onclick="initGame()">Shuffle</button>
+    <a id="next" href="./pages/puzzle-2.html" class="hidden" target="_blank">
+        <button>Continue</button>
+    </a>
+
+    <script>
+        let selectedIndex = null;
+
+        const IMAGE_URL = './images/puzzle.png'; // <-- Replace with your PNG filename or URL
+        const GRID_SIZE = 3;            // 3x3 grid
+        const TILE_SIZE = 133;          // 100px per tile
+
+        const board = document.getElementById('board');
+        let pieces = [];
+        let draggedIndex = null;
+
+        function initGame() {
+            document.getElementById('next').classList.add('hidden');
+            selectedIndex = null;
+            // Create ordered array [0, 1, 2, ..., 8] and shuffle it
+            pieces = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, i) => i);
+            pieces.sort(() => Math.random() - 0.5);
+            render();
+        }
+
+        function render() {
+            board.innerHTML = '';
+
+            pieces.forEach((correctIndex, currentPos) => {
+                const tile = document.createElement('div');
+                tile.className = 'piece';
+                tile.draggable = true;
+
+                if (currentPos == selectedIndex) tile.classList.add('selected');
+
+                tile.addEventListener('click', () => {
+                    if (selectedIndex === null) {
+                        selectedIndex = currentPos;
+                    } else {
+                        if (selectedIndex !== currentPos) {
+                            [pieces[selectedIndex], pieces[currentPos]] = [pieces[currentPos], pieces[selectedIndex]];
+                        }
+                        selectedIndex = null;
+                    }
+                    render();
+                    checkWin();
+                });
+
+                // Calculate which slice of the PNG belongs to this piece
+                const row = Math.floor(correctIndex / GRID_SIZE);
+                const col = correctIndex % GRID_SIZE;
+                tile.style.backgroundImage = `url('${IMAGE_URL}')`;
+                tile.style.backgroundPosition = `-${col * TILE_SIZE}px -${row * TILE_SIZE}px`;
+
+                // Drag-and-drop event handlers
+                tile.addEventListener('dragstart', () => {
+                draggedIndex = currentPos;
+                tile.classList.add('dragging');
+                });
+
+                tile.addEventListener('dragend', () => {
+                tile.classList.remove('dragging');
+                });
+
+                tile.addEventListener('dragover', (e) => {
+                e.preventDefault(); // Required to allow dropping
+                });
+
+                tile.addEventListener('drop', () => {
+                if (draggedIndex !== null && draggedIndex !== currentPos) {
+                    [pieces[draggedIndex], pieces[currentPos]] = [pieces[currentPos], pieces[draggedIndex]];
+                    render();
+                    checkWin();
+                }
+                });
+
+                board.appendChild(tile);
+            });
+        }
+
+        function checkWin() {
+            const isSolved = pieces.every((val, idx) => val === idx);
+            if (isSolved) {
+                document.getElementById('next').classList.remove('hidden');
+            }
+        }
+
+        initGame();
+    </script>
+
+    <a href="./pages/puzzle-2.html" target="_blank">Continue anyway</a>
+</body>
+</html>
