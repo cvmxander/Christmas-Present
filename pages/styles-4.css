@@ -22,7 +22,7 @@ body a {
     background-color: #222;
     padding: 4px;
     border-radius: 6px;
-    width: max-content;
+    width: min(92vw, 400px);
 }
 .piece {
     aspect-ratio: 1;
