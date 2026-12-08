@@ -67,7 +67,7 @@
                 const row = Math.floor(correctIndex / GRID_SIZE);
                 const col = correctIndex % GRID_SIZE;
                 tile.style.backgroundImage = `url('${IMAGE_URL}')`;
-                tile.style.backgroundPosition = `${col / (GRID_SIZE -1)) * 100}% ${(row / (GRID_SIZE - 1)) * 100}%`;
+                tile.style.backgroundPosition = `${(col / (GRID_SIZE -1)) * 100}% ${(row / (GRID_SIZE - 1)) * 100}%`;
 
                 tile.addEventListener('dragstart', () => {
                     draggedIndex = currentPos;
