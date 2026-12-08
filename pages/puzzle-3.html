@@ -28,7 +28,6 @@
 
         const IMAGE_URL = '../images/puzzle-3.png';
         const GRID_SIZE = 5;
-        const TILE_SIZE = 80;
 
         const board = document.getElementById('board');
         let pieces = [];
@@ -68,7 +67,7 @@
                 const row = Math.floor(correctIndex / GRID_SIZE);
                 const col = correctIndex % GRID_SIZE;
                 tile.style.backgroundImage = `url('${IMAGE_URL}')`;
-                tile.style.backgroundPosition = `-${col * TILE_SIZE}px -${row * TILE_SIZE}px`;
+                tile.style.backgroundPosition = `${(col / (GRID_SIZE - 1)) * 100}% ${(row / (GRID_SIZE - 1)) * 100}%`;
 
                 tile.addEventListener('dragstart', () => {
                     draggedIndex = currentPos;
